@@ -1,0 +1,819 @@
+/*
+ * White Sage — Cart page.
+ *
+ * Built from the Figma "Full Cart" frame (node 3:3937). Every size, colour and
+ * tracking value below is taken from that frame's measured values, not eyeballed.
+ *
+ * Four upstream rules out-specify a plain single class here and have to be
+ * beaten deliberately. Each was read out of the compiled stylesheet rather than
+ * guessed, and the override next to it is the narrowest thing that wins:
+ *   .elementor-kit-13 a                                    (0,1,1)  gold links
+ *   .elementor-kit-13 h2                                   (0,1,1)  48px serif
+ *   .elementor-kit-13 button|input[type=submit]            (0,1,1)  gold fill
+ *   .elementor-kit-13 input:not([type=button]):not([type=submit])  (0,3,1)
+ *   .woocommerce a.remove                                  (0,2,1)  round red x
+ *   .woocommerce .quantity .qty                            (0,3,0)  width 3.631em
+ * Where a compound selector can out-rank the conflict it is used in preference
+ * to !important; !important appears only where the upstream rule sets it too or
+ * where the property is on a group control Elementor rewrites.
+ *
+ * NOTE: WooCommerce's own stylesheets (woocommerce-layout / -smallscreen /
+ * -general) are dequeued on this page — see white_sage_drop_woocommerce_styles()
+ * in functions.php. Every element here is styled from scratch, so the rules
+ * below no longer have to fight it. The WooCommerce-specific overrides are kept
+ * deliberately as a safety net in case those stylesheets are ever re-enqueued
+ * by an update or another plugin; the Elementor Global Kit rules below are NOT
+ * optional — that stylesheet still loads on every page.
+ */
+
+.ws-cart,
+.ws-cart-empty,
+.ws-summary {
+	--ws-gold: #b59656;
+	--ws-ivory: #efe7d8;
+	--ws-dark: #1a1a1a;
+	--ws-hairline: rgba(181, 150, 86, 0.2);
+	--ws-lato: "Lato", sans-serif;
+	--ws-serif: "Libre Baskerville", serif;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.ws-cart {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	gap: 64px;
+	max-width: 1280px;
+	margin: 0 auto;
+	align-items: start;
+}
+
+.ws-cart__items {
+	min-width: 0;
+}
+
+/* ── Column header: ITEM left, PRICE/QTY/TOTAL flush right ──────────────── */
+
+.ws-cart__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 17px;
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+.ws-cart__head-group {
+	display: flex;
+	gap: 16px;
+}
+
+.ws-cart__head-label {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.25px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.3);
+}
+
+/* ── Item rows ──────────────────────────────────────────────────────────── */
+
+.ws-cart__list {
+	padding-top: 8px;
+}
+
+.ws-cart__row {
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr) 80px 69px 110px;
+	gap: 16px;
+	align-items: center;
+	padding: 24px 0;
+}
+
+.ws-cart__cell {
+	min-width: 0;
+}
+
+.ws-cart__thumb {
+	display: block;
+	width: 64px;
+	height: 80px;
+	background: var(--ws-dark);
+	overflow: hidden;
+}
+
+.ws-cart__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.75;
+	transition: opacity 0.25s ease;
+}
+
+.ws-cart__thumb:hover img {
+	opacity: 1;
+}
+
+.ws-cart__eyebrow {
+	margin: 0 0 4px;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.55);
+}
+
+.ws-cart__title {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 19.25px;
+	color: var(--ws-ivory);
+}
+
+/* Compound selector beats .elementor-kit-13 a, which paints every link gold. */
+.ws-cart .ws-cart__title a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.ws-cart .ws-cart__title a:hover,
+.ws-cart .ws-cart__title a:focus-visible {
+	color: var(--ws-gold);
+}
+
+.ws-cart__meta {
+	margin: 4px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	color: rgba(239, 231, 216, 0.35);
+}
+
+.ws-cart__cell--price {
+	font-family: var(--ws-serif);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.7);
+	text-align: right;
+}
+
+/* Quantity — the static "Digital" label and the real number input share one box */
+
+.ws-cart__cell--qty .quantity {
+	margin: 0;
+	width: 100%;
+	float: none;
+}
+
+/* input.ws-cart__qty-box is repeated on the selector below so it out-ranks
+   .woocommerce .quantity .qty, which otherwise pins the field to 3.631em. */
+.ws-cart .ws-cart__cell--qty input.ws-cart__qty-box,
+.ws-cart__qty-box {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	height: 20px;
+	border: 1px solid var(--ws-hairline) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding: 1px 4px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 12px !important;
+	font-weight: 400;
+	line-height: 16px;
+	color: rgba(239, 231, 216, 0.3) !important;
+	text-align: center;
+	-moz-appearance: textfield;
+	appearance: textfield;
+}
+
+.ws-cart__qty-box--static {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1px 16px !important;
+}
+
+input.ws-cart__qty-box:focus {
+	color: var(--ws-ivory) !important;
+	border-color: rgba(181, 150, 86, 0.5) !important;
+	outline: none;
+}
+
+input.ws-cart__qty-box::-webkit-outer-spin-button,
+input.ws-cart__qty-box::-webkit-inner-spin-button {
+	-webkit-appearance: none;
+	margin: 0;
+}
+
+/* Line total + remove */
+
+.ws-cart__cell--total {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 16px;
+}
+
+.ws-cart__line-total {
+	width: 80px;
+	text-align: right;
+	font-family: var(--ws-serif);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var(--ws-gold);
+}
+
+.ws-cart__cell--total .product-remove {
+	display: flex;
+	line-height: 0;
+}
+
+/* Out-ranks .woocommerce a.remove (0,2,1), which renders a 1.5em round red x.
+   Its colour declaration carries !important upstream, so this one has to too. */
+.ws-cart .product-remove a.ws-cart__remove,
+.ws-cart__remove {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	height: 14px;
+	min-width: 0;
+	font-size: 14px;
+	line-height: 1;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	text-decoration: none;
+}
+
+/* .woocommerce a.remove:hover paints a solid red circle — cancel it. */
+.ws-cart .product-remove a.ws-cart__remove:hover,
+.ws-cart .product-remove a.ws-cart__remove:focus-visible {
+	background: none;
+}
+
+.ws-cart__remove svg {
+	display: block;
+	width: 14px;
+	height: 14px;
+	fill: none !important;
+}
+
+.ws-cart__remove svg path {
+	stroke: var(--ws-ivory);
+	stroke-opacity: 0.25;
+	transition: stroke-opacity 0.25s ease;
+}
+
+.ws-cart__remove:hover svg path,
+.ws-cart__remove:focus-visible svg path {
+	stroke: var(--ws-gold);
+	stroke-opacity: 1;
+}
+
+/* ── Continue browsing / clear cart ─────────────────────────────────────── */
+
+.ws-cart__actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 32px;
+	padding-top: 25px;
+	border-top: 1px solid var(--ws-hairline);
+}
+
+/* Compound selectors beat .elementor-kit-13 a (gold, 0,1,1). */
+.ws-cart .ws-cart__continue,
+.ws-cart .ws-cart__clear {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 1.98px;
+	text-transform: uppercase;
+	text-decoration: none;
+	transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.ws-cart .ws-cart__continue {
+	font-weight: 400;
+	color: rgba(239, 231, 216, 0.35);
+	padding-bottom: 3px;
+	border-bottom: 1px solid transparent;
+}
+
+.ws-cart .ws-cart__continue:hover,
+.ws-cart .ws-cart__continue:focus-visible {
+	color: var(--ws-ivory);
+	border-bottom-color: rgba(181, 150, 86, 0.5);
+}
+
+.ws-cart .ws-cart__clear {
+	font-weight: 500;
+	color: rgba(239, 231, 216, 0.25);
+}
+
+.ws-cart .ws-cart__clear:hover,
+.ws-cart .ws-cart__clear:focus-visible {
+	color: var(--ws-gold);
+}
+
+/* The update-cart submit exists only for WooCommerce's cart.js — never shown. */
+.ws-cart__update {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	padding: 0 !important;
+	margin: -1px !important;
+	overflow: hidden !important;
+	clip: rect(0, 0, 0, 0) !important;
+	white-space: nowrap !important;
+	border: 0 !important;
+}
+
+/* ── Order Details card ─────────────────────────────────────────────────── */
+
+.ws-summary {
+	position: sticky;
+	top: 104px;
+	width: 380px;
+}
+
+.ws-summary__card {
+	border: 1px solid var(--ws-hairline);
+}
+
+.ws-summary__section {
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+.ws-summary__section:last-child {
+	border-bottom: 0;
+}
+
+.ws-summary__section--head,
+.ws-summary__section--lines,
+.ws-summary__section--totals {
+	padding: 24px 28px 25px;
+}
+
+.ws-summary__section--promo {
+	padding: 20px 28px 21px;
+}
+
+.ws-summary__section--checkout {
+	padding: 24px 28px;
+}
+
+.ws-summary__eyebrow {
+	margin: 0;
+	display: block;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.7px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-summary__eyebrow--muted {
+	letter-spacing: 1.98px;
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-summary h2.ws-summary__title,
+.ws-summary__title {
+	margin: 4px 0 0;
+	font-family: var(--ws-serif);
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-ivory);
+}
+
+/* Line items */
+
+.ws-summary__line {
+	display: flex;
+	gap: 12px;
+	justify-content: space-between;
+	align-items: flex-start;
+}
+
+.ws-summary__line + .ws-summary__line {
+	margin-top: 8px;
+}
+
+.ws-summary__line-name,
+.ws-summary__line-value {
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	font-weight: 400;
+	color: rgba(239, 231, 216, 0.6);
+}
+
+.ws-summary__line-name {
+	line-height: 16.5px;
+}
+
+.ws-summary__line-value {
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+/* Promo code */
+
+.ws-summary__promo {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.ws-summary__promo-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	height: 38px;
+	border: 1px solid rgba(181, 150, 86, 0.25) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding: 11px 13px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 12px !important;
+	font-weight: 400;
+	line-height: normal;
+	color: var(--ws-ivory) !important;
+}
+
+.ws-summary__promo-input::placeholder {
+	color: rgba(239, 231, 216, 0.2);
+	opacity: 1;
+}
+
+.ws-summary__promo-input:focus {
+	border-color: rgba(181, 150, 86, 0.5) !important;
+	outline: none;
+}
+
+.ws-summary__promo-apply {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	height: 38px;
+	border: 1px solid rgba(181, 150, 86, 0.5) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	/* 15.4px right = 17px less the 1.6px trailing letter-space, so the natural
+	   width lands on Figma's 66px and the label stays optically centred. */
+	padding: 11px 15.4px 11px 17px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 8px !important;
+	font-weight: 500 !important;
+	line-height: 12px !important;
+	letter-spacing: 1.6px !important;
+	text-transform: uppercase;
+	color: var(--ws-gold) !important;
+	cursor: pointer;
+	opacity: 0.4;
+	transition: opacity 0.25s ease, background-color 0.25s ease;
+}
+
+/* Figma draws Apply at 40% while the field is empty; it lifts once there is a code. */
+.ws-summary__promo-input:not(:placeholder-shown) + .ws-summary__promo-apply,
+.ws-summary__promo-apply:hover,
+.ws-summary__promo-apply:focus-visible {
+	opacity: 1;
+}
+
+.ws-summary__promo-apply:hover {
+	background: rgba(181, 150, 86, 0.1) !important;
+}
+
+/* Totals rows */
+
+.ws-summary__row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ws-summary__row + .ws-summary__row {
+	margin-top: 12px;
+}
+
+.ws-summary__label {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.45);
+}
+
+.ws-summary__value {
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.7);
+	text-align: right;
+}
+
+.ws-summary__value--deferred {
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-summary__value--discount {
+	color: var(--ws-gold);
+}
+
+.ws-summary__value .woocommerce-Price-amount,
+.ws-summary__line-value .woocommerce-Price-amount,
+.ws-summary__grand-value .woocommerce-Price-amount {
+	color: inherit;
+}
+
+.ws-summary__value a.woocommerce-remove-coupon {
+	display: inline-block;
+	margin-left: 8px;
+	font-size: 9px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.35);
+	text-decoration: none;
+}
+
+.ws-summary__value a.woocommerce-remove-coupon:hover {
+	color: var(--ws-gold);
+}
+
+/* Estimated total */
+
+.ws-summary__section--grand {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	/* Figma draws this band 69px tall with the hairline inside that figure,
+	   so the bottom padding is 20px, not the 21px the spec text implies. */
+	padding: 20px 28px 20px;
+}
+
+.ws-summary__label--grand {
+	letter-spacing: 2.25px;
+	color: rgba(239, 231, 216, 0.6);
+}
+
+.ws-summary__grand-value {
+	font-family: var(--ws-serif);
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-gold);
+	white-space: nowrap;
+}
+
+/* Checkout button */
+
+.ws-summary .wc-proceed-to-checkout {
+	padding: 0;
+	margin: 0;
+}
+
+.ws-summary__checkout {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 47px;
+	box-sizing: border-box;
+	padding: 0 !important;
+	border: 0;
+	border-radius: 0 !important;
+	margin: 0 !important;
+	background: var(--ws-gold) !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 10px !important;
+	font-weight: 500 !important;
+	line-height: 15px !important;
+	letter-spacing: 2.8px !important;
+	text-transform: uppercase;
+	text-align: center;
+	text-decoration: none;
+	color: var(--ws-dark) !important;
+	transition: background-color 0.25s ease;
+}
+
+.ws-summary__checkout:hover,
+.ws-summary__checkout:focus-visible {
+	background: #c7a869 !important;
+}
+
+.ws-summary__note {
+	margin: 12px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 12px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	text-align: center;
+	color: rgba(239, 231, 216, 0.25);
+}
+
+/* ── Empty cart ─────────────────────────────────────────────────────────── */
+
+.ws-cart-empty {
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: 40px 0 48px;
+	text-align: center;
+}
+
+.ws-cart-empty__title {
+	margin: 0;
+	font-family: var(--ws-serif);
+	font-size: 28px;
+	font-weight: 400;
+	line-height: 40px;
+	color: var(--ws-ivory);
+}
+
+.ws-cart-empty__text {
+	margin: 12px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 24px;
+	color: rgba(239, 231, 216, 0.5);
+}
+
+.ws-cart-empty .ws-cart-empty__link {
+	display: inline-block;
+	margin-top: 32px;
+	padding: 11px 21px;
+	border: 1px solid rgba(181, 150, 86, 0.7);
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 15px;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--ws-gold);
+	transition: background-color 0.25s ease;
+}
+
+.ws-cart-empty .ws-cart-empty__link:hover,
+.ws-cart-empty .ws-cart-empty__link:focus-visible {
+	background: rgba(181, 150, 86, 0.1);
+}
+
+/* ── WooCommerce notices, restyled to the cart's own palette ────────────── */
+
+.woocommerce-cart .woocommerce-message,
+.woocommerce-cart .woocommerce-info,
+.woocommerce-cart .woocommerce-error {
+	max-width: 1280px;
+	margin: 0 auto 32px;
+	border-top: 0;
+	border-left: 2px solid var(--ws-gold);
+	background: rgba(181, 150, 86, 0.08);
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.75);
+}
+
+/* Core's notice glyphs come from the WooCommerce icon font, which this theme
+   does not load — without this they render as tofu boxes. */
+.woocommerce-cart .woocommerce-message::before,
+.woocommerce-cart .woocommerce-info::before,
+.woocommerce-cart .woocommerce-error::before {
+	display: none;
+}
+
+.woocommerce-cart .woocommerce-message,
+.woocommerce-cart .woocommerce-info,
+.woocommerce-cart .woocommerce-error {
+	padding: 14px 20px;
+}
+
+.woocommerce-cart .woocommerce-message .button,
+.woocommerce-cart .woocommerce-error .button {
+	background: transparent !important;
+	border: 1px solid rgba(181, 150, 86, 0.5) !important;
+	border-radius: 0 !important;
+	padding: 8px 16px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 9px !important;
+	letter-spacing: 1.8px !important;
+	color: var(--ws-gold) !important;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1279px) {
+	.ws-cart {
+		gap: 40px;
+		grid-template-columns: minmax(0, 1fr) 340px;
+	}
+
+	.ws-summary {
+		width: 340px;
+	}
+
+	.ws-summary__section--head,
+	.ws-summary__section--lines,
+	.ws-summary__section--totals,
+	.ws-summary__section--checkout {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.ws-summary__section--promo,
+	.ws-summary__section--grand {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+}
+
+@media (max-width: 1024px) {
+	.ws-cart {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 48px;
+	}
+
+	/* Once stacked the card sits under the item list, so it matches its width
+	   rather than floating at 480px against a much wider column. */
+	.ws-summary {
+		position: static;
+		width: 100%;
+		max-width: none;
+	}
+}
+
+@media (max-width: 767px) {
+	.ws-cart__head-group {
+		display: none;
+	}
+
+	/* Price and total stay right-aligned in a shared third column; quantity moves
+	   up beside the title rather than sitting orphaned under the thumbnail. */
+	.ws-cart__row {
+		grid-template-columns: 64px minmax(0, 1fr) auto;
+		grid-template-areas:
+			"thumb name price"
+			"thumb qty   total";
+		gap: 12px 16px;
+		align-items: start;
+		padding: 20px 0;
+	}
+
+	.ws-cart__cell--thumb {
+		grid-area: thumb;
+	}
+
+	.ws-cart__cell--name {
+		grid-area: name;
+	}
+
+	.ws-cart__cell--price {
+		grid-area: price;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.ws-cart__cell--qty {
+		grid-area: qty;
+		width: 69px;
+		align-self: center;
+	}
+
+	.ws-cart__cell--total {
+		grid-area: total;
+		align-self: center;
+	}
+
+	.ws-cart__line-total {
+		width: auto;
+	}
+
+	.ws-cart__actions {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 20px;
+	}
+}

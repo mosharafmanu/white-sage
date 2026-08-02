@@ -1,0 +1,393 @@
+/*
+ * White Sage — side cart drawer.
+ *
+ * Built from the Figma "Side Cart Open" frame (node 3:3879): a 384px panel
+ * anchored right over a scrim, with a fixed head and foot and a scrolling item
+ * list between them.
+ *
+ * Loaded on every page, so the selectors are scoped to .ws-drawer-root and
+ * compounded where the Elementor Global Kit's element rules (a / button / p)
+ * would otherwise reach in.
+ */
+
+.ws-drawer-root {
+	--ws-gold: #b59656;
+	--ws-ivory: #efe7d8;
+	--ws-dark: #1a1a1a;
+	--ws-panel: #16352e;
+	--ws-hairline: rgba(181, 150, 86, 0.2);
+	--ws-lato: "Lato", sans-serif;
+	--ws-serif: "Libre Baskerville", serif;
+}
+
+.ws-drawer__scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 9998;
+	background: rgba(12, 12, 12, 0.6);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.ws-drawer-root.is-open .ws-drawer__scrim {
+	opacity: 1;
+}
+
+.ws-drawer {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 9999;
+	display: flex;
+	flex-direction: column;
+	width: 384px;
+	max-width: 100%;
+	box-sizing: border-box;
+	background: var(--ws-dark);
+	border-left: 1px solid var(--ws-hairline);
+	transform: translateX(100%);
+	transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.ws-drawer-root.is-open .ws-drawer {
+	transform: translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ws-drawer,
+	.ws-drawer__scrim {
+		transition: none;
+	}
+}
+
+/* Stop the page behind scrolling while the drawer is open. */
+body.ws-drawer-open {
+	overflow: hidden;
+}
+
+/* ── Head ───────────────────────────────────────────────────────────────── */
+
+.ws-drawer__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: 0 0 auto;
+	padding: 24px 28px 25px;
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+.ws-drawer__heading {
+	display: flex;
+	flex-direction: column;
+}
+
+.ws-drawer__eyebrow-title {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.88px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-drawer__count {
+	margin-top: 2px;
+	font-family: var(--ws-serif);
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-ivory);
+}
+
+.ws-drawer-root .ws-drawer__close {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 4px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: none !important;
+	cursor: pointer;
+}
+
+.ws-drawer__close svg {
+	display: block;
+	fill: none !important;
+}
+
+.ws-drawer__close svg path {
+	transition: stroke-opacity 0.25s ease;
+}
+
+.ws-drawer__close:hover svg path {
+	stroke-opacity: 1;
+}
+
+/* ── Items ──────────────────────────────────────────────────────────────── */
+
+.ws-drawer__body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 8px 0;
+}
+
+.ws-drawer__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 20px 28px;
+}
+
+.ws-drawer__item.is-busy {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+.ws-drawer__thumb {
+	flex: 0 0 64px;
+	width: 64px;
+	height: 80px;
+	overflow: hidden;
+	background: var(--ws-panel);
+}
+
+.ws-drawer__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.8;
+}
+
+.ws-drawer__detail {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ws-drawer__eyebrow {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 1.98px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.6);
+}
+
+.ws-drawer__name {
+	margin-top: 2px;
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	line-height: 19.25px;
+	color: var(--ws-ivory);
+}
+
+.ws-drawer-root .ws-drawer__name a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.ws-drawer-root .ws-drawer__name a:hover {
+	color: var(--ws-gold);
+}
+
+.ws-drawer__meta {
+	margin-top: 2px;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-drawer__price,
+.ws-drawer__price .woocommerce-Price-amount {
+	margin-top: 8px;
+	font-family: var(--ws-serif);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: var(--ws-gold);
+}
+
+.ws-drawer__qty {
+	margin-left: 6px;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	letter-spacing: 1px;
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-drawer-root .ws-drawer__remove {
+	display: flex;
+	align-items: center;
+	flex: 0 0 14px;
+	width: 14px;
+	height: 80px;
+	padding-top: 2px;
+	border: 0;
+	background: none;
+	text-decoration: none;
+}
+
+.ws-drawer__remove svg {
+	display: block;
+	fill: none !important;
+}
+
+.ws-drawer__remove svg path {
+	stroke: var(--ws-ivory);
+	stroke-opacity: 0.25;
+	transition: stroke-opacity 0.25s ease;
+}
+
+.ws-drawer__remove:hover svg path {
+	stroke: var(--ws-gold);
+	stroke-opacity: 1;
+}
+
+.ws-drawer__empty {
+	margin: 0;
+	padding: 40px 28px;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.4);
+}
+
+/* ── Foot ───────────────────────────────────────────────────────────────── */
+
+.ws-drawer__foot {
+	flex: 0 0 auto;
+	padding: 25px 28px 24px;
+	border-top: 1px solid var(--ws-hairline);
+}
+
+.ws-drawer__subtotal {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.ws-drawer__subtotal-label {
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	line-height: 15px;
+	letter-spacing: 2.2px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.5);
+}
+
+.ws-drawer__total,
+.ws-drawer__total .woocommerce-Price-amount {
+	font-family: var(--ws-serif);
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-ivory);
+}
+
+.ws-drawer__note {
+	margin: 0;
+	padding: 20px 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	color: rgba(239, 231, 216, 0.3);
+}
+
+.ws-drawer-root .ws-drawer__checkout {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 47px;
+	box-sizing: border-box;
+	background: var(--ws-gold);
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	font-weight: 500;
+	line-height: 15px;
+	letter-spacing: 2.5px;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--ws-dark);
+	transition: background-color 0.25s ease;
+}
+
+.ws-drawer-root .ws-drawer__checkout:hover {
+	background: #c7a869;
+}
+
+.ws-drawer-root .ws-drawer__view {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 11.5px;
+	padding: 13px 1px;
+	box-sizing: border-box;
+	border: 1px solid var(--ws-hairline);
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 1.98px;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: rgba(239, 231, 216, 0.5);
+	transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.ws-drawer-root .ws-drawer__view:hover {
+	color: var(--ws-ivory);
+	border-color: rgba(181, 150, 86, 0.5);
+}
+
+/* ── Header count badge ─────────────────────────────────────────────────── */
+
+.elementor-location-header a[href*="/cart"] {
+	position: relative;
+}
+
+.ws-cart-count {
+	position: absolute;
+	top: -8px;
+	left: 14px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--ws-gold, #b59656);
+	font-family: "Lato", sans-serif;
+	font-size: 8px;
+	font-weight: 500;
+	line-height: 8px;
+	color: #1a1a1a;
+	pointer-events: none;
+}
+
+.ws-cart-count--empty {
+	display: none;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+	.ws-drawer {
+		width: 100%;
+		border-left: 0;
+	}
+
+	.ws-drawer__head,
+	.ws-drawer__item,
+	.ws-drawer__foot {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+}

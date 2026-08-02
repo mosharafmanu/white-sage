@@ -1,0 +1,26 @@
+/**
+ * Breadcrumb widget styles.
+ */
+
+.mew-breadcrumb {
+	font-size: 0.9rem;
+}
+
+.mew-breadcrumb a {
+	text-decoration: none;
+	color: inherit;
+	opacity: 0.7;
+}
+
+.mew-breadcrumb a:hover {
+	opacity: 1;
+}
+
+.mew-breadcrumb__sep {
+	opacity: 0.5;
+	margin: 0 0.25em;
+}
+
+.mew-breadcrumb__current {
+	font-weight: 600;
+}

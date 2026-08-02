@@ -1,0 +1,338 @@
+/*
+ * Featured Product widget — Figma "Home" node 2:855.
+ *
+ * Geometry is the frame's measured values: a 1280px card whose inner surface is
+ * 1278px, split 340 / 938 above a four-cell strip of 319.5px columns. Cell
+ * dividers are drawn on one side only so shared edges stay a single hairline.
+ *
+ * The Elementor Global Kit's unscoped element rules (.elementor-kit-13 h3 / a /
+ * p) reach inside widgets too, so the selectors below are compounded to beat
+ * them rather than relying on class order.
+ */
+
+.mew-fp {
+	--mew-gold: #b59656;
+	--mew-ivory: #efe7d8;
+	--mew-hairline: rgba(181, 150, 86, 0.12);
+	--mew-lato: "Lato", sans-serif;
+	--mew-serif: "Libre Baskerville", serif;
+
+	/* width:100% is required, not cosmetic — the Elementor container this sits in
+	   uses align-items:center, so without it the card shrinks to its content. */
+	width: 100%;
+	max-width: 1280px;
+	margin: 0 auto;
+	background: #121212;
+	border: 1px solid var(--mew-hairline);
+	box-sizing: border-box;
+}
+
+/* ── Top: image well + copy ─────────────────────────────────────────────── */
+
+.mew-fp__top {
+	display: grid;
+	grid-template-columns: 340px minmax(0, 1fr);
+	align-items: stretch;
+}
+
+.mew-fp .mew-fp__media {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	min-height: 424px;
+	padding: 64px 60px;
+	box-sizing: border-box;
+	background: #141311;
+	border-right: 1px solid var(--mew-hairline);
+	text-decoration: none;
+}
+
+.mew-fp__media img {
+	display: block;
+	width: 220px;
+	height: 296px;
+	object-fit: contain;
+	box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+}
+
+.mew-fp__copy {
+	padding: 66px 57px;
+}
+
+.mew-fp__eyebrow {
+	margin: 0;
+	font-family: var(--mew-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 14px;
+	letter-spacing: 2.4px;
+	text-transform: uppercase;
+	color: var(--mew-gold);
+}
+
+.mew-fp__rule {
+	display: block;
+	width: 48px;
+	height: 1px;
+	margin-top: 20px;
+	background: var(--mew-gold);
+}
+
+.mew-fp h3.mew-fp__title,
+.mew-fp__title {
+	margin: 28px 0 0;
+	font-family: var(--mew-serif);
+	font-size: 44.8px;
+	font-weight: 500;
+	line-height: 56px;
+	color: var(--mew-ivory);
+}
+
+.mew-fp__title em {
+	display: block;
+	font-style: italic;
+}
+
+.mew-fp .mew-fp__title a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.mew-fp .mew-fp__title a:hover {
+	color: var(--mew-gold);
+}
+
+.mew-fp__subtitle {
+	margin: 8px 0 0;
+	font-family: var(--mew-lato);
+	font-size: 9px;
+	line-height: 14px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.55);
+}
+
+.mew-fp__excerpt {
+	max-width: 448px;
+	margin-top: 24px;
+	font-family: var(--mew-lato);
+	font-size: 14.56px;
+	font-weight: 300;
+	line-height: 23.67px;
+	color: rgba(239, 231, 216, 0.55);
+}
+
+.mew-fp__excerpt p {
+	margin: 0;
+}
+
+.mew-fp__excerpt p + p {
+	margin-top: 16px;
+}
+
+/* ── Bottom: four-cell strip ────────────────────────────────────────────── */
+
+.mew-fp__strip {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	background: #101010;
+	border-top: 1px solid var(--mew-hairline);
+}
+
+/* Divider on one side only, so a shared edge never doubles up. */
+.mew-fp__strip > .mew-fp__cell + .mew-fp__cell {
+	border-left: 1px solid var(--mew-hairline);
+}
+
+/* Figma fixes the row at 147.5px and centres each cell's content in it — the
+   labels sit at different offsets per cell (37.75 / 34.75 / 23.75) purely
+   because the blocks are different heights. Centring reproduces all three. */
+.mew-fp__cell {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 12px 32px;
+	min-height: 147.5px;
+	box-sizing: border-box;
+}
+
+.mew-fp__cell-label {
+	margin: 0;
+	font-family: var(--mew-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 12px;
+	letter-spacing: 2.4px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.55);
+}
+
+.mew-fp__price,
+.mew-fp__price .woocommerce-Price-amount {
+	margin: 8px 0 0;
+	font-family: var(--mew-serif);
+	font-size: 30px;
+	font-weight: 400;
+	line-height: 36px;
+	color: var(--mew-gold);
+}
+
+.mew-fp__cell-note {
+	margin: 4px 0 0;
+	font-family: var(--mew-lato);
+	font-size: 8px;
+	line-height: 12px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.3);
+}
+
+.mew-fp ul.mew-fp__list,
+.mew-fp__list {
+	margin: 12px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mew-fp__list li {
+	position: relative;
+	margin: 0;
+	padding-left: 10px;
+	font-family: var(--mew-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 14px;
+	color: rgba(239, 231, 216, 0.5);
+	list-style: none;
+}
+
+.mew-fp__list li + li {
+	margin-top: 6px;
+}
+
+/* 2x2 square marker, matching the design's tiny bullet. */
+.mew-fp__list li::before {
+	content: "";
+	position: absolute;
+	top: 6px;
+	left: 0;
+	width: 2px;
+	height: 2px;
+	background: var(--mew-gold);
+}
+
+.mew-fp .mew-fp__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	align-self: flex-start;
+	box-sizing: border-box;
+	width: 167px;
+	height: 44px;
+	margin-top: 16px;
+	padding: 0 16px;
+	border: 1px solid rgba(181, 150, 86, 0.5);
+	background: transparent;
+	font-family: var(--mew-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 14px;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	text-decoration: none;
+	white-space: nowrap;
+	color: var(--mew-gold);
+	transition: background-color 0.25s ease;
+}
+
+.mew-fp .mew-fp__button:hover {
+	background: rgba(181, 150, 86, 0.12);
+}
+
+.mew-fp__button svg {
+	display: block;
+	flex: 0 0 11px;
+	fill: none !important;
+}
+
+.mew-fp__cell--cta .mew-fp__cell-note {
+	margin-top: 16px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+	.mew-fp__top {
+		grid-template-columns: 280px minmax(0, 1fr);
+	}
+
+	.mew-fp__copy {
+		padding: 48px 40px;
+	}
+
+	.mew-fp h3.mew-fp__title,
+	.mew-fp__title {
+		font-size: 36px;
+		line-height: 46px;
+	}
+
+	.mew-fp__strip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* With two per row the third cell starts a new row — reset its left rule
+	   and draw the row divider instead. */
+	.mew-fp__strip > .mew-fp__cell:nth-child(odd) {
+		border-left: 0;
+	}
+
+	.mew-fp__strip > .mew-fp__cell:nth-child(n + 3) {
+		border-top: 1px solid var(--mew-hairline);
+	}
+}
+
+@media (max-width: 767px) {
+	.mew-fp__top {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mew-fp .mew-fp__media {
+		min-height: 0;
+		padding: 40px;
+		border-right: 0;
+		border-bottom: 1px solid var(--mew-hairline);
+	}
+
+	.mew-fp__copy {
+		padding: 36px 24px;
+	}
+
+	.mew-fp h3.mew-fp__title,
+	.mew-fp__title {
+		font-size: 30px;
+		line-height: 38px;
+	}
+
+	.mew-fp__title em {
+		display: inline;
+	}
+
+	.mew-fp__strip {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.mew-fp__strip > .mew-fp__cell {
+		border-left: 0;
+		min-height: 0;
+	}
+
+	.mew-fp__strip > .mew-fp__cell + .mew-fp__cell {
+		border-top: 1px solid var(--mew-hairline);
+	}
+
+	.mew-fp__cell {
+		padding: 28px 24px;
+	}
+}

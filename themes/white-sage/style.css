@@ -1,0 +1,65 @@
+/*
+	Theme Name: White Sage
+	Theme URI: https://mosharafmanu.com/
+	Description: Child theme of Hello Elementor for the White Sage project (Shannon DiMichele — White Sage Holistic Healing). Page building is done in Elementor / Elementor Pro; custom sections that Elementor can't cover live in the "Mosharaf Elementor Widgets" plugin.
+	Author: Mosharaf Hossain
+	Author URI: https://mosharafmanu.com/
+	Template: hello-elementor
+	Version: 1.0.0
+	Requires at least: 6.0
+	Requires PHP: 7.4
+	Text Domain: white-sage
+*/
+
+/*
+ * Elementor's icon-capable widgets (Icon, Icon Box, Icon List, Divider)
+ * always write `fill: var(--e-global-color-*)` onto every rendered SVG via
+ * their color control, since that's correct for solid Font Awesome glyphs.
+ * A CSS `fill` beats an SVG's own `fill="none"`/stroke styling though, so
+ * any custom-uploaded outline-style SVG icon renders as a solid blob unless
+ * reset. Font Awesome's own SVGs carry the `e-font-icon-svg` class and are
+ * left untouched by the :not() below — only custom-uploaded SVGs are reset,
+ * letting their own fill/stroke attributes control appearance again.
+ */
+.elementor-icon svg:not(.e-font-icon-svg),
+.elementor-icon-box-icon svg:not(.e-font-icon-svg),
+.elementor-icon-list-icon svg:not(.e-font-icon-svg) {
+	fill: none !important;
+}
+
+
+/*
+ * Header clearance.
+ *
+ * The site header is position:fixed (80px, 50px below the tablet breakpoint) so
+ * it can overlay a full-bleed hero. Views that are not designed that way get
+ * body.ws-header-offset from white_sage_header_body_class() and push their
+ * content clear instead. Offset is the default, so a page created tomorrow
+ * cannot render underneath the header.
+ */
+:root {
+	--ws-header-height: 80px;
+}
+
+@media (max-width: 1024px) {
+	:root {
+		--ws-header-height: 50px;
+	}
+}
+
+body.ws-header-offset .site-main,
+body.ws-header-offset .elementor-location-single,
+body.ws-header-offset .elementor-location-archive {
+	padding-top: var(--ws-header-height);
+}
+
+/*
+ * On Theme Builder templates WooCommerce prints its notices as a direct child
+ * of <body>, above the designed content — so on an overlay page they land under
+ * the fixed header. :has(*) keeps the clearance off the empty wrapper that
+ * WooCommerce renders on every page regardless.
+ */
+body.ws-header-overlay > .woocommerce-notices-wrapper:has(*) {
+	padding-top: var(--ws-header-height);
+	box-sizing: content-box;
+}

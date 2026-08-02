@@ -1,0 +1,32 @@
+# White Sage — this repository tracks ONLY the custom theme and the custom
+# Elementor widget plugin. WordPress core, uploads, and every third-party
+# plugin stay out of version control.
+#
+# The pattern below is an allowlist: ignore everything, then re-open the path
+# down to each directory we own. A directory has to be un-ignored before
+# anything inside it can be matched, which is why each level appears twice.
+
+# 1. Ignore everything at the top level of wp-content.
+/*
+
+# 2. Re-allow this file and the project docs.
+!.gitignore
+!README.md
+
+# 3. Re-allow the custom theme.
+!themes/
+themes/*
+!themes/white-sage/
+
+# 4. Re-allow the custom Elementor widget plugin.
+!plugins/
+plugins/*
+!plugins/white-sage-elementor-widgets/
+
+# Never commit, wherever they appear.
+.DS_Store
+Thumbs.db
+*.log
+*.sql
+*.sql.gz
+node_modules/

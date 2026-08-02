@@ -1,0 +1,902 @@
+/*
+ * White Sage — Checkout page.
+ *
+ * Built from the Figma "Checkout" frame (node 3:4226). Sizes, colours and
+ * tracking are the frame's measured values.
+ *
+ * Same upstream rules as the cart out-specify a single class and are beaten
+ * deliberately here (read from the compiled stylesheets, not guessed):
+ *   .elementor-kit-13 a / h2 / button                       (0,1,1)
+ *   .elementor-kit-13 input:not([type=button]):not([type=submit])  (0,3,1)
+ * A compound selector is used wherever it can win; !important only where the
+ * upstream declaration is itself (0,3,1) or higher.
+ *
+ * NOTE: WooCommerce's own stylesheets (woocommerce-layout / -smallscreen /
+ * -general) are dequeued on this page — see white_sage_drop_woocommerce_styles()
+ * in functions.php. Every element here is styled from scratch, so the rules
+ * below no longer have to fight it. The WooCommerce-specific overrides are kept
+ * deliberately as a safety net in case those stylesheets are ever re-enqueued
+ * by an update or another plugin; the Elementor Global Kit rules below are NOT
+ * optional — that stylesheet still loads on every page.
+ */
+
+.ws-checkout,
+.ws-checkout-summary {
+	--ws-gold: #b59656;
+	--ws-ivory: #efe7d8;
+	--ws-dark: #1a1a1a;
+	--ws-panel: #16352e;
+	--ws-hairline: rgba(181, 150, 86, 0.2);
+	--ws-field-line: rgba(181, 150, 86, 0.25);
+	--ws-lato: "Lato", sans-serif;
+	--ws-serif: "Libre Baskerville", serif;
+}
+
+/* Figma gives checkout its own reduced header and no footer at all. */
+.woocommerce-checkout:not(.woocommerce-order-received) .elementor-location-footer {
+	display: none;
+}
+
+/* ── Page shell ─────────────────────────────────────────────────────────── */
+
+.ws-checkout-page {
+	background: var(--ws-panel);
+}
+
+/* The grid lives on this inner wrapper, not on form.checkout — see the comment
+   in checkout/form-checkout.php. Anything WooCommerce prepends to the form
+   (notably its error notice group) then stacks above it instead of becoming a
+   grid cell and displacing the columns. */
+.ws-checkout__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	gap: 64px;
+	align-items: start;
+	max-width: 1104px;
+	margin: 0 auto;
+}
+
+.ws-checkout__form {
+	min-width: 0;
+}
+
+/* ── Numbered section chrome ────────────────────────────────────────────── */
+
+/* Not an adjacent-sibling rule: the contact and address steps are nested inside
+   .woocommerce-billing-fields while promo and payment are its siblings, so
+   "section + section" would silently skip the gap between the two groups. */
+.ws-checkout__section {
+	margin-top: 40px;
+}
+
+.ws-checkout__section--contact {
+	margin-top: 0;
+}
+
+.ws-checkout__step {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.88px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+/* Beats .elementor-kit-13 h2 (0,1,1), which forces 48px Libre Baskerville. */
+.ws-checkout h2.ws-checkout__heading,
+.ws-checkout__heading {
+	margin: 4px 0 0;
+	font-family: var(--ws-serif);
+	font-size: 24px;
+	font-weight: 500;
+	line-height: 32px;
+	color: var(--ws-ivory);
+}
+
+.ws-checkout__rule {
+	display: block;
+	width: 48px;
+	height: 1px;
+	margin-top: 24px;
+	background: var(--ws-gold);
+}
+
+/* ── Fields ─────────────────────────────────────────────────────────────── */
+
+.ws-checkout__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+	margin-top: 32px;
+}
+
+/* Out-ranks .woocommerce form .form-row (0,2,1), which insets every field by
+   3px and adds a 6px bottom margin the grid gap already provides. */
+form.ws-checkout .ws-field.form-row,
+.ws-checkout .ws-field {
+	margin: 0;
+	padding: 0;
+	grid-column: span 1;
+}
+
+form.ws-checkout .ws-field--full.form-row,
+.ws-checkout .ws-field--full {
+	grid-column: 1 / -1;
+}
+
+/* Out-ranks .woocommerce form .form-row label (0,2,2) — line-height:2. */
+form.ws-checkout .ws-field.form-row > label,
+.ws-checkout .ws-field > label {
+	display: block;
+	margin: 0 0 8px;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 500;
+	line-height: 13.5px;
+	letter-spacing: 2.25px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.5);
+}
+
+/* Out-ranks .woocommerce form .form-row .required (0,3,1), which paints the
+   asterisk red and — since WooCommerce now marks optional fields instead —
+   hides it outright. The design marks required fields, so bring it back. */
+form.ws-checkout .ws-field.form-row .required,
+.ws-checkout .ws-field .required {
+	visibility: visible;
+	color: var(--ws-gold);
+	font-weight: 400;
+	border: 0;
+	text-decoration: none;
+}
+
+/* Core appends its own "(optional)" — the labels stop short so the two do not
+   read as "Phone (optional) (optional)". */
+form.ws-checkout .ws-field.form-row .optional,
+.ws-checkout .ws-field .optional {
+	visibility: visible;
+	color: inherit;
+}
+
+.ws-checkout .woocommerce-input-wrapper {
+	display: block;
+	width: 100%;
+}
+
+/* (0,3,1) upstream rule sets padding/font/colour on every input — match it. */
+.ws-checkout .ws-field input.input-text,
+.ws-checkout .ws-field textarea,
+.ws-checkout__promo-input {
+	box-sizing: border-box;
+	width: 100%;
+	height: 46px;
+	margin: 0;
+	border: 1px solid var(--ws-field-line) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	padding: 13px 17px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 14px !important;
+	font-weight: 400;
+	line-height: normal;
+	color: var(--ws-ivory) !important;
+	transition: border-color 0.25s ease;
+}
+
+.ws-checkout .ws-field input.input-text::placeholder,
+.ws-checkout__promo-input::placeholder {
+	color: rgba(239, 231, 216, 0.2);
+	opacity: 1;
+}
+
+.ws-checkout .ws-field input.input-text:focus,
+.ws-checkout__promo-input:focus {
+	border-color: rgba(181, 150, 86, 0.6) !important;
+	outline: none;
+}
+
+.ws-checkout .woocommerce-invalid input.input-text {
+	border-color: rgba(200, 90, 70, 0.8) !important;
+}
+
+/* WooCommerce drops a <p class="checkout-inline-error-message"> under a failed
+   field; unstyled it renders at the body size and colour. */
+.ws-checkout .checkout-inline-error-message {
+	margin: 6px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 14px;
+	letter-spacing: 0.4px;
+	color: rgba(214, 116, 96, 0.95);
+}
+
+/* Country / state come through select2 — dress its box like the text inputs. */
+.ws-checkout .select2-container .select2-selection--single,
+.ws-checkout .ws-field select {
+	box-sizing: border-box;
+	height: 46px;
+	border: 1px solid var(--ws-field-line);
+	border-radius: 0;
+	background: transparent;
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	color: var(--ws-ivory);
+}
+
+.ws-checkout .select2-container--default .select2-selection--single .select2-selection__rendered {
+	line-height: 44px;
+	padding-left: 17px;
+	padding-right: 34px;
+	color: var(--ws-ivory);
+}
+
+.ws-checkout .select2-container--default .select2-selection--single .select2-selection__arrow {
+	height: 44px;
+	right: 12px;
+}
+
+.ws-checkout .select2-container--default .select2-selection--single .select2-selection__placeholder {
+	color: rgba(239, 231, 216, 0.2);
+}
+
+/* ── Promo code step ────────────────────────────────────────────────────── */
+
+.ws-checkout__promo {
+	display: flex;
+	gap: 12px;
+	margin-top: 32px;
+}
+
+.ws-checkout__promo-input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ws-checkout .ws-checkout__promo-apply {
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	height: 46px;
+	border: 1px solid rgba(181, 150, 86, 0.6) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	/* 23.02px right = 25px less the 1.98px trailing letter-space, so the natural
+	   width lands on Figma's 86.36px and the label stays optically centred. */
+	padding: 13px 23.02px 13px 25px !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 9px !important;
+	font-weight: 500 !important;
+	line-height: 13.5px !important;
+	letter-spacing: 1.98px !important;
+	text-transform: uppercase;
+	color: var(--ws-gold) !important;
+	cursor: pointer;
+	opacity: 0.4;
+	transition: opacity 0.25s ease, background-color 0.25s ease;
+}
+
+/* Figma draws Apply at 40% until there is a code to apply. */
+.ws-checkout__promo-input:not(:placeholder-shown) + .ws-checkout__promo-apply,
+.ws-checkout .ws-checkout__promo-apply:hover,
+.ws-checkout .ws-checkout__promo-apply:focus-visible {
+	opacity: 1;
+}
+
+.ws-checkout .ws-checkout__promo-apply:hover {
+	background: rgba(181, 150, 86, 0.1) !important;
+}
+
+.ws-checkout__section--promo.is-busy {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+/* ── Payment ────────────────────────────────────────────────────────────── */
+
+/* .woocommerce-checkout #payment (1,1,0) fills this whole block with
+   rgba(129,110,153,.14) and rounds it — a lavender wash that showed as a pale
+   band wherever the dark panel did not cover it. An ID in the upstream selector
+   means the override has to carry one too. */
+.ws-checkout #payment.ws-payment,
+.ws-payment {
+	margin-top: 32px;
+	background: transparent !important;
+	border-radius: 0 !important;
+}
+
+.ws-payment__panel {
+	box-sizing: border-box;
+	margin-bottom: 24px;
+	padding: 25px;
+	border: 1px solid var(--ws-hairline);
+	background: var(--ws-dark);
+}
+
+.ws-payment__legend {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 1.98px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.6);
+}
+
+.ws-payment__legend-icon {
+	display: flex;
+	width: 13px;
+	height: 13px;
+}
+
+.ws-payment__legend-icon svg {
+	display: block;
+	fill: none !important;
+}
+
+.ws-payment__placeholder {
+	margin-top: 16px;
+	padding: 33px;
+	border: 1px dashed rgba(181, 150, 86, 0.1);
+	text-align: center;
+}
+
+.ws-payment__placeholder-title {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 15px;
+	letter-spacing: 2px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.25);
+}
+
+.ws-payment__placeholder-text {
+	max-width: 544px;
+	margin: 8px auto 0;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	font-weight: 300;
+	line-height: 16px;
+	color: rgba(239, 231, 216, 0.25);
+}
+
+/* Real gateways, when one is enabled, sit in the same frame as the placeholder. */
+/* Same ID-scoped upstream rule pads and underlines the gateway list. */
+.ws-payment__methods {
+	list-style: none;
+	margin: 16px 0 0 !important;
+	padding: 0 !important;
+	border: 1px dashed rgba(181, 150, 86, 0.1) !important;
+}
+
+.ws-payment__methods > li {
+	list-style: none;
+	margin: 0;
+	padding: 18px 22px;
+}
+
+.ws-payment__methods > li + li {
+	border-top: 1px solid rgba(181, 150, 86, 0.12);
+}
+
+/* The radio is a sibling of the label in WooCommerce's markup, not inside it,
+   so the spacing has to live on the input. accent-color tints the native
+   control gold without replacing it, which keeps it keyboard-accessible. */
+.ws-payment__methods input[type="radio"] {
+	width: 14px;
+	height: 14px;
+	margin: 0 10px 0 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	accent-color: var(--ws-gold);
+	vertical-align: middle;
+}
+
+.ws-payment__methods label {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	vertical-align: middle;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	line-height: 18px;
+	/* .elementor-kit-13 label (0,1,1) forces uppercase + 2.25px tracking on every
+	   label sitewide; a gateway name is a proper noun, not a field label. */
+	text-transform: none;
+	letter-spacing: normal;
+	color: rgba(239, 231, 216, 0.8);
+	cursor: pointer;
+}
+
+.ws-payment__methods label img {
+	max-height: 22px;
+	width: auto;
+}
+
+/* .woocommerce-checkout #payment div.payment_box (1,2,1) — light grey panel. */
+.ws-checkout #payment div.payment_box,
+.ws-payment__methods .payment_box {
+	margin: 10px 0 0 !important;
+	padding: 0 !important;
+	background: none !important;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	line-height: 18px;
+	color: rgba(239, 231, 216, 0.45);
+}
+
+.ws-payment__methods .payment_box::before {
+	display: none;
+}
+
+.ws-payment__methods .payment_box p:last-child {
+	margin-bottom: 0;
+}
+
+.ws-payment__note,
+.ws-payment__terms {
+	margin: 16px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 12px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	text-align: center;
+	color: rgba(239, 231, 216, 0.2);
+}
+
+/* The footnote reads as one uniform line in Figma, so the privacy link must not
+   pick up .elementor-kit-13 a's gold — hence the compound selector. */
+.ws-checkout .ws-payment__terms a {
+	color: inherit;
+	/* Figma draws this footnote as one flat line with no underline; the link
+	   only reveals itself on hover. */
+	text-decoration: none;
+	border-bottom: 1px solid transparent;
+	transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.ws-checkout .ws-payment__terms a:hover,
+.ws-checkout .ws-payment__terms a:focus-visible {
+	color: var(--ws-gold);
+	border-bottom-color: rgba(181, 150, 86, 0.6);
+}
+
+/* ââ Demo strip (Figma node 3:4350) */
+
+.ws-payment__demo {
+	margin-top: 24px;
+	padding-top: 25px;
+	border-top: 1px solid rgba(181, 150, 86, 0.06);
+	text-align: center;
+}
+
+.ws-payment__demo-label {
+	margin: 0 0 8px;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 12px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.15);
+}
+
+.ws-checkout .ws-payment__simulate {
+	display: inline-block;
+	width: auto;
+	height: auto;
+	margin: 9px 0 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: none !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 8px !important;
+	font-weight: 500 !important;
+	line-height: 12px !important;
+	letter-spacing: 0.8px !important;
+	text-transform: uppercase;
+	text-align: center;
+	color: rgba(239, 231, 216, 0.2) !important;
+	cursor: pointer;
+	transition: color 0.25s ease;
+}
+
+.ws-checkout .ws-payment__simulate:hover,
+.ws-checkout .ws-payment__simulate:focus-visible {
+	color: rgba(239, 231, 216, 0.5) !important;
+}
+
+/* .woocommerce-checkout #payment div.form-row (1,2,2) pads this by 1em. An ID
+   in the selector means a compound class selector cannot win it back. */
+.ws-checkout .form-row.place-order {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.ws-checkout button#place_order,
+.ws-payment__submit {
+	display: block;
+	width: 100%;
+	height: 55px;
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0;
+	border-radius: 0 !important;
+	background: var(--ws-gold) !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 10px !important;
+	font-weight: 500 !important;
+	line-height: 15px !important;
+	letter-spacing: 3px !important;
+	text-transform: uppercase;
+	text-align: center;
+	color: var(--ws-dark) !important;
+	cursor: pointer;
+	transition: background-color 0.25s ease;
+}
+
+.ws-checkout button#place_order:hover,
+.ws-checkout button#place_order:focus-visible {
+	background: #c7a869 !important;
+}
+
+/* No margin on the wrapper itself: with the privacy paragraph unhooked it is
+   empty, and a bottom margin on an empty box still pushed the button 16px down. */
+.ws-checkout .woocommerce-terms-and-conditions-wrapper {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 11px;
+	line-height: 18px;
+	color: rgba(239, 231, 216, 0.45);
+}
+
+.ws-checkout .woocommerce-terms-and-conditions-wrapper > * {
+	margin-bottom: 16px;
+}
+
+/* ── Order Details card ─────────────────────────────────────────────────── */
+
+.ws-checkout__aside {
+	position: sticky;
+	top: 24px;
+	width: 380px;
+}
+
+.ws-checkout-summary__card {
+	border: 1px solid var(--ws-hairline);
+}
+
+.ws-checkout-summary__head {
+	padding: 24px 28px 25px;
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+.ws-checkout-summary__eyebrow {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.7px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-checkout h2.ws-checkout-summary__title,
+.ws-checkout-summary__title {
+	margin: 4px 0 0;
+	font-family: var(--ws-serif);
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-ivory);
+}
+
+.ws-checkout-summary__items,
+.ws-checkout-summary__totals {
+	padding: 20px 28px 21px;
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+/* Line items */
+
+.ws-checkout-summary__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.ws-checkout-summary__item + .ws-checkout-summary__item {
+	margin-top: 16px;
+}
+
+.ws-checkout-summary__thumb {
+	position: relative;
+	flex: 0 0 48px;
+	width: 48px;
+	height: 56px;
+	background: var(--ws-panel);
+}
+
+.ws-checkout-summary__thumb img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.7;
+}
+
+.ws-checkout-summary__qty {
+	position: absolute;
+	top: -6px;
+	left: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--ws-gold);
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 8px;
+	color: var(--ws-dark);
+}
+
+.ws-checkout-summary__detail {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.ws-checkout-summary__name {
+	display: block;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16.5px;
+	color: rgba(239, 231, 216, 0.7);
+}
+
+.ws-checkout-summary__meta {
+	display: block;
+	margin-top: 2px;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	font-weight: 400;
+	line-height: 12px;
+	color: rgba(239, 231, 216, 0.3);
+}
+
+.ws-checkout-summary__price {
+	flex: 0 0 auto;
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 16px;
+	color: rgba(239, 231, 216, 0.6);
+	white-space: nowrap;
+}
+
+/* Totals */
+
+.ws-checkout-summary__row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ws-checkout-summary__row + .ws-checkout-summary__row {
+	margin-top: 10px;
+}
+
+.ws-checkout-summary__label {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-checkout-summary__value {
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.6);
+	text-align: right;
+}
+
+.ws-checkout-summary__value--muted {
+	color: rgba(239, 231, 216, 0.4);
+}
+
+.ws-checkout-summary__value--discount {
+	color: var(--ws-gold);
+}
+
+.ws-checkout-summary__value .woocommerce-Price-amount,
+.ws-checkout-summary__price .woocommerce-Price-amount,
+.ws-checkout-summary__grand-value .woocommerce-Price-amount {
+	color: inherit;
+}
+
+.ws-checkout .ws-checkout-summary__value a.woocommerce-remove-coupon {
+	display: inline-block;
+	margin-left: 8px;
+	font-size: 9px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.35);
+	text-decoration: none;
+}
+
+.ws-checkout .ws-checkout-summary__value a.woocommerce-remove-coupon:hover {
+	color: var(--ws-gold);
+}
+
+.ws-checkout-summary__shipping-options {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: flex-end;
+}
+
+.ws-checkout-summary__shipping-option {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+/* Grand total */
+
+.ws-checkout-summary__grand {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 20px 28px;
+}
+
+.ws-checkout-summary__label--grand {
+	letter-spacing: 2.25px;
+	color: rgba(239, 231, 216, 0.6);
+}
+
+.ws-checkout-summary__grand-value {
+	font-family: var(--ws-serif);
+	font-size: 24px;
+	font-weight: 400;
+	line-height: 32px;
+	color: var(--ws-gold);
+	white-space: nowrap;
+}
+
+.ws-checkout-summary__grand-value small {
+	display: block;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 14px;
+	color: rgba(239, 231, 216, 0.35);
+}
+
+/* ── Notices ────────────────────────────────────────────────────────────── */
+
+.woocommerce-checkout .woocommerce-message,
+.woocommerce-checkout .woocommerce-info,
+.woocommerce-checkout .woocommerce-error {
+	max-width: 1104px;
+	margin: 0 auto 32px;
+	padding: 14px 20px;
+	border-top: 0;
+	border-left: 2px solid var(--ws-gold);
+	background: rgba(181, 150, 86, 0.08);
+	font-family: var(--ws-lato);
+	font-size: 12px;
+	line-height: 20px;
+	color: rgba(239, 231, 216, 0.75);
+	list-style: none;
+}
+
+.woocommerce-checkout .woocommerce-error li,
+.woocommerce-checkout .woocommerce-message li,
+.woocommerce-checkout .woocommerce-info li {
+	list-style: none;
+	margin: 0;
+}
+
+.woocommerce-checkout .woocommerce-message::before,
+.woocommerce-checkout .woocommerce-info::before,
+.woocommerce-checkout .woocommerce-error::before {
+	display: none;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1151px) {
+	.ws-checkout__grid {
+		gap: 40px;
+		grid-template-columns: minmax(0, 1fr) 340px;
+	}
+
+	.ws-checkout__aside {
+		width: 340px;
+	}
+
+	.ws-checkout-summary__head,
+	.ws-checkout-summary__items,
+	.ws-checkout-summary__totals,
+	.ws-checkout-summary__grand {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+}
+
+@media (max-width: 1024px) {
+	.ws-checkout__grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 48px;
+	}
+
+	/* Summary first on narrow screens: customers want to see what they are
+	   paying for before they start typing. */
+	.ws-checkout__aside {
+		position: static;
+		order: -1;
+		width: 100%;
+	}
+}
+
+@media (max-width: 767px) {
+	.ws-checkout__fields {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 14px;
+	}
+
+	.ws-checkout .ws-field,
+	.ws-checkout .ws-field--full,
+	.ws-checkout .ws-field--half {
+		grid-column: 1 / -1;
+	}
+
+	.ws-checkout h2.ws-checkout__heading,
+	.ws-checkout__heading {
+		font-size: 20px;
+		line-height: 28px;
+	}
+
+	.ws-checkout__promo {
+		flex-wrap: wrap;
+	}
+
+	.ws-checkout__promo-input {
+		flex: 1 1 100%;
+	}
+
+	.ws-checkout .ws-checkout__promo-apply {
+		flex: 1 1 100%;
+	}
+
+	.ws-payment__panel,
+	.ws-payment__placeholder {
+		padding: 20px;
+	}
+}

@@ -1,0 +1,1039 @@
+/*
+ * White Sage — Shop archive.
+ *
+ * Built from the Figma "Shop" frame (node 2:2819); the card is node 2:2910.
+ * Sizes, colours and tracking are the frame's measured values.
+ *
+ * WooCommerce's own stylesheets still load here (the shop archive keeps them
+ * until every part of this page is bespoke), so the overrides below have to
+ * beat both those and the Elementor Global Kit's unscoped element rules —
+ * notably `.elementor-kit-13 h2 / a / label / button`.
+ */
+
+.ws-shop,
+.ws-hero,
+.ws-featured,
+.ws-assurance,
+.ws-quote {
+	--ws-gold: #b59656;
+	--ws-ivory: #efe7d8;
+	--ws-dark: #1a1a1a;
+	--ws-panel: #16352e;
+	--ws-hairline: rgba(181, 150, 86, 0.2);
+	--ws-lato: "Lato", sans-serif;
+	--ws-serif: "Libre Baskerville", serif;
+}
+
+/* ── Collection band ────────────────────────────────────────────────────── */
+
+/* Hello Elementor caps main.site-main at its 1140px content width. The design
+   is full-bleed — the dark band runs edge to edge — so the archive opts out. */
+.woocommerce-shop .site-main,
+.tax-product_cat .site-main,
+.tax-product_tag .site-main {
+	/* Hello Elementor sets this with !important via its content-width setting. */
+	max-width: none !important;
+}
+
+.ws-shop {
+	background: var(--ws-dark);
+	padding: 128px 24px;
+}
+
+.ws-shop__inner {
+	max-width: 1280px;
+	margin: 0 auto;
+}
+
+.ws-shop__head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 32px;
+}
+
+.ws-shop__eyebrow {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 15px;
+	letter-spacing: 3.15px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-shop h2.ws-shop__title,
+.ws-shop__title {
+	margin: 0;
+	font-family: var(--ws-serif);
+	font-size: 48px;
+	font-weight: 500;
+	line-height: 64px;
+	color: var(--ws-ivory);
+}
+
+/* Filter tabs — one bordered strip, cells divided by the same hairline. */
+
+.ws-shop__filters {
+	display: flex;
+	flex: 0 0 auto;
+	border: 1px solid var(--ws-hairline);
+}
+
+.ws-shop .ws-shop__filter {
+	appearance: none;
+	margin: 0;
+	padding: 12px 20px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 9px !important;
+	font-weight: 400 !important;
+	line-height: 14px !important;
+	letter-spacing: 1.98px !important;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.45) !important;
+	cursor: pointer;
+	transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.ws-shop .ws-shop__filter + .ws-shop__filter {
+	border-left: 1px solid var(--ws-hairline) !important;
+}
+
+.ws-shop .ws-shop__filter:hover {
+	color: var(--ws-ivory) !important;
+}
+
+.ws-shop .ws-shop__filter[aria-selected="true"] {
+	background: var(--ws-gold) !important;
+	color: var(--ws-dark) !important;
+}
+
+.ws-shop__rule {
+	display: block;
+	width: 100%;
+	height: 1px;
+	margin-top: 40px;
+	background: var(--ws-hairline);
+}
+
+/* ── The grid ───────────────────────────────────────────────────────────── */
+
+/* Adjoining hairlines: each cell draws its own right + bottom border and the
+   grid is inset by 1px on the other two sides, so shared edges stay 1px. */
+.ws-shop ul.products {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0;
+	margin: 64px 0 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--ws-hairline);
+	border-left: 1px solid var(--ws-hairline);
+}
+
+.ws-shop ul.products::before,
+.ws-shop ul.products::after {
+	display: none;
+}
+
+.ws-shop ul.products li.product {
+	/* REQUIRED, not cosmetic: .ws-card__title a::after is a stretched link with
+	   inset:0. Without a positioned ancestor it resolves against the initial
+	   containing block and covers the whole document — six cards then lay six
+	   invisible page-wide links over the hero. */
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	float: none;
+	background: var(--ws-dark);
+	border-right: 1px solid var(--ws-hairline);
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+/* Must out-rank `.ws-shop ul.products li.product { display: flex }` (0,3,2).
+   A plain `.ws-card[hidden]` is only (0,3,0), so the card stayed on screen even
+   though the filter had correctly set the hidden property. */
+.ws-shop ul.products li.product[hidden],
+.ws-shop .ws-card[hidden] {
+	display: none;
+}
+
+/* Media */
+
+.ws-card__media {
+	position: relative;
+	aspect-ratio: 425 / 256;
+	overflow: hidden;
+	background: var(--ws-panel);
+}
+
+.ws-shop .ws-card__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+	opacity: 0.65;
+	transition: opacity 0.4s ease, transform 0.6s ease;
+}
+
+.ws-shop .ws-card:hover .ws-card__media img {
+	opacity: 0.8;
+	transform: scale(1.03);
+}
+
+.ws-card__scrim {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgba(17, 17, 17, 0.7), rgba(0, 0, 0, 0) 50%);
+	pointer-events: none;
+}
+
+.ws-card__badge {
+	position: absolute;
+	top: 19px;
+	left: 16px;
+	padding: 5px 12px;
+	background: var(--ws-gold);
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	font-weight: 400;
+	line-height: 13.5px;
+	letter-spacing: 2.25px;
+	text-transform: uppercase;
+	color: var(--ws-dark);
+}
+
+.ws-card__glyph {
+	position: absolute;
+	top: 16px;
+	right: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	box-sizing: border-box;
+	background: rgba(26, 26, 26, 0.6);
+	border: 1px solid rgba(239, 231, 216, 0.2);
+}
+
+.ws-card__glyph svg {
+	display: block;
+	fill: none !important;
+}
+
+/* Body */
+
+.ws-card__body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	padding: 33px 32px 32px;
+	border-top: 1px solid var(--ws-hairline);
+}
+
+.ws-card__meta {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin: 0 0 12px;
+}
+
+.ws-card__tag {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 2.52px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.6);
+}
+
+.ws-card__type {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 0.45px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.3);
+	white-space: nowrap;
+}
+
+.ws-shop h3.ws-card__title,
+.ws-card__title {
+	margin: 0 0 8px;
+	font-family: var(--ws-serif);
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 27.5px;
+	color: var(--ws-ivory);
+}
+
+/* Stretched link: the whole card is clickable without nesting anchors. */
+.ws-shop .ws-card__title a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.ws-shop .ws-card__title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+}
+
+.ws-shop .ws-card:hover .ws-card__title a {
+	color: var(--ws-gold);
+}
+
+.ws-card__subtitle {
+	margin: 0 0 16px;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 1.8px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.35);
+}
+
+.ws-card__rule {
+	display: block;
+	width: 32px;
+	height: 1px;
+	margin-bottom: 20px;
+	background: var(--ws-gold);
+}
+
+.ws-card__excerpt {
+	flex: 1 1 auto;
+	margin-bottom: 28px;
+	font-family: var(--ws-lato);
+	font-size: 14.08px;
+	font-weight: 300;
+	line-height: 22.88px;
+	color: rgba(239, 231, 216, 0.55);
+}
+
+.ws-card__excerpt p {
+	margin: 0;
+}
+
+/* Footer */
+
+.ws-card__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-top: 25px;
+	border-top: 1px solid var(--ws-hairline);
+}
+
+.ws-card__pricing {
+	display: flex;
+	flex-direction: column;
+}
+
+.ws-card__price,
+.ws-card__price .woocommerce-Price-amount {
+	font-family: var(--ws-serif);
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 28px;
+	color: var(--ws-gold);
+}
+
+.ws-card__price del,
+.ws-card__price ins {
+	text-decoration: none;
+	background: none;
+}
+
+.ws-card__availability {
+	margin-top: 2px;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	line-height: 12px;
+	letter-spacing: 0.4px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.3);
+}
+
+/* Core's loop button, restyled. Kept as core markup so AJAX add-to-cart works.
+   z-index lifts it above the title's stretched link. */
+.ws-shop ul.products li.product .button,
+.ws-shop .ws-card__footer .button {
+	position: relative;
+	z-index: 2;
+	display: inline-block;
+	width: auto;
+	margin: 0 !important;
+	padding: 11px 21px !important;
+	border: 1px solid rgba(181, 150, 86, 0.6) !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	font-family: var(--ws-lato) !important;
+	font-size: 9px !important;
+	font-weight: 400 !important;
+	line-height: 13.5px !important;
+	letter-spacing: 1.98px !important;
+	text-transform: uppercase;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+	color: var(--ws-gold) !important;
+	transition: background-color 0.25s ease;
+}
+
+.ws-shop ul.products li.product .button:hover {
+	background: rgba(181, 150, 86, 0.12) !important;
+}
+
+/* Out of stock reads as a label, not an invitation. */
+.ws-shop ul.products li.product.outofstock .button {
+	border-color: rgba(239, 231, 216, 0.2) !important;
+	color: rgba(239, 231, 216, 0.35) !important;
+	pointer-events: none;
+}
+
+.ws-shop ul.products li.product .added_to_cart {
+	position: relative;
+	z-index: 2;
+	display: block;
+	margin-top: 8px;
+	font-family: var(--ws-lato);
+	font-size: 8px;
+	letter-spacing: 1.6px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.45);
+}
+
+/* Core chrome the design does not have. */
+.ws-shop .woocommerce-result-count,
+.ws-shop .woocommerce-ordering,
+.woocommerce-shop .woocommerce-products-header {
+	display: none;
+}
+
+.ws-shop__empty {
+	margin: 64px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 14px;
+	line-height: 24px;
+	color: rgba(239, 231, 216, 0.5);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+	.ws-shop {
+		padding: 96px 24px;
+	}
+
+	.ws-shop ul.products {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ws-shop h2.ws-shop__title,
+	.ws-shop__title {
+		font-size: 40px;
+		line-height: 52px;
+	}
+}
+
+@media (max-width: 767px) {
+	.ws-shop {
+		padding: 64px 20px;
+	}
+
+	.ws-shop__head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+
+	.ws-shop__filters {
+		width: 100%;
+	}
+
+	.ws-shop .ws-shop__filter {
+		flex: 1 1 0;
+		padding: 12px 8px !important;
+		letter-spacing: 1.2px !important;
+	}
+
+	.ws-shop ul.products {
+		grid-template-columns: minmax(0, 1fr);
+		margin-top: 40px;
+	}
+
+	.ws-shop h2.ws-shop__title,
+	.ws-shop__title {
+		font-size: 32px;
+		line-height: 42px;
+	}
+
+	.ws-card__body {
+		padding: 28px 24px;
+	}
+}
+
+
+/* ═══ Hero (Figma 2:3276) ══════════════════════════════════════════════════ */
+
+.ws-hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-height: 869px;
+	padding: 263px 24px 0;
+	box-sizing: border-box;
+	background-color: var(--ws-dark);
+	background-image: var(--ws-hero-image);
+	background-size: cover;
+	background-position: center;
+	overflow: hidden;
+}
+
+.ws-hero__scrim {
+	position: absolute;
+	inset: 0;
+	background: rgba(26, 26, 26, 0.82);
+}
+
+.ws-hero__wash {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to bottom, rgba(12, 30, 27, 0.6), rgba(0, 0, 0, 0) 50%, rgba(12, 30, 27, 0.95));
+}
+
+.ws-hero__inner {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	max-width: 624px;
+	text-align: center;
+}
+
+.ws-hero__eyebrow {
+	margin: 0;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	font-weight: 400;
+	line-height: 15px;
+	letter-spacing: 3.8px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-hero__ornament {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	margin-top: 32px;
+}
+
+.ws-hero__ornament-rule {
+	display: block;
+	width: 56px;
+	height: 1px;
+	background: rgba(181, 150, 86, 0.5);
+}
+
+.ws-hero__ornament svg {
+	display: block;
+	width: 10px;
+	height: 10px;
+}
+
+.ws-hero h1.ws-hero__title,
+.ws-hero__title {
+	margin: 40px 0 0;
+	font-family: var(--ws-serif);
+	font-size: 88px;
+	font-weight: 500;
+	line-height: 95.04px;
+	color: var(--ws-ivory);
+}
+
+.ws-hero__title em {
+	display: block;
+	font-style: italic;
+}
+
+.ws-hero__lede {
+	margin: 28px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 18px;
+	font-weight: 300;
+	line-height: 29.25px;
+	color: rgba(239, 231, 216, 0.6);
+}
+
+.ws-hero__scroll {
+	position: absolute;
+	bottom: 40px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1;
+	display: block;
+	width: 18px;
+	height: 18px;
+}
+
+.ws-hero__scroll svg {
+	display: block;
+	fill: none !important;
+}
+
+/* ═══ Featured product (Figma 2:2826) ══════════════════════════════════════ */
+
+.ws-featured {
+	background: var(--ws-panel);
+}
+
+.ws-featured__inner {
+	display: grid;
+	grid-template-columns: 533.33px minmax(0, 1fr);
+	max-width: 1280px;
+	margin: 0 auto;
+}
+
+.ws-featured__media {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	height: 483px;
+	padding-top: 80px;
+	box-sizing: border-box;
+	background: #0c0c0c;
+}
+
+.ws-featured__media img {
+	display: block;
+	width: 240px;
+	height: 323px;
+	object-fit: contain;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+
+.ws-featured__body {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 80px 80px 80px 81px;
+	border-left: 1px solid var(--ws-hairline);
+}
+
+.ws-featured__eyebrow {
+	margin: 0 0 40px;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	line-height: 15px;
+	letter-spacing: 3.5px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-featured__rule {
+	display: block;
+	width: 56px;
+	height: 1px;
+	background: var(--ws-gold);
+}
+
+.ws-featured h2.ws-featured__title,
+.ws-featured__title {
+	margin: 32px 0 0;
+	font-family: var(--ws-serif);
+	font-size: 51.2px;
+	font-weight: 500;
+	line-height: 64px;
+	color: var(--ws-ivory);
+}
+
+.ws-featured__title em {
+	display: block;
+	font-style: italic;
+}
+
+.ws-featured .ws-featured__title a {
+	color: inherit;
+	text-decoration: none;
+	transition: color 0.25s ease;
+}
+
+.ws-featured .ws-featured__title a:hover {
+	color: var(--ws-gold);
+}
+
+.ws-featured__subtitle {
+	margin: 12px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	line-height: 15px;
+	letter-spacing: 2.5px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.6);
+}
+
+.ws-featured__copy {
+	margin-top: 24px;
+	font-family: var(--ws-lato);
+	font-size: 15.2px;
+	font-weight: 300;
+	line-height: 24.7px;
+	color: rgba(239, 231, 216, 0.6);
+}
+
+.ws-featured__copy p {
+	margin: 0;
+}
+
+.ws-featured__copy p + p {
+	margin-top: 20px;
+}
+
+.ws-featured__meta {
+	display: flex;
+	align-items: flex-end;
+	gap: 24px;
+	margin-top: 40px;
+	padding-top: 33px;
+	border-top: 1px solid var(--ws-hairline);
+}
+
+.ws-featured__investment {
+	display: flex;
+	flex-direction: column;
+}
+
+.ws-featured__investment-label {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 2.25px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.55);
+}
+
+.ws-featured__price,
+.ws-featured__price .woocommerce-Price-amount {
+	margin-top: 4px;
+	font-family: var(--ws-serif);
+	font-size: 30px;
+	font-weight: 400;
+	line-height: 36px;
+	color: var(--ws-ivory);
+}
+
+.ws-featured__terms {
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 4px;
+}
+
+.ws-featured__terms span {
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 0.45px;
+	text-transform: uppercase;
+	color: rgba(239, 231, 216, 0.35);
+}
+
+.ws-featured .ws-featured__cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	align-self: flex-start;
+	height: 47px;
+	margin-top: 40px;
+	padding: 0 40px;
+	box-sizing: border-box;
+	background: var(--ws-gold);
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	line-height: 15px;
+	letter-spacing: 2.8px;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: var(--ws-dark);
+	transition: background-color 0.25s ease;
+}
+
+.ws-featured .ws-featured__cta:hover {
+	background: #c7a869;
+}
+
+.ws-featured__cta svg {
+	display: block;
+	fill: none !important;
+}
+
+/* ═══ Assurance columns (Figma 2:3150) ═════════════════════════════════════ */
+
+.ws-assurance {
+	background: var(--ws-panel);
+	padding: 80px 24px;
+}
+
+.ws-assurance__inner {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	max-width: 1280px;
+	margin: 0 auto;
+	border-top: 1px solid var(--ws-hairline);
+	border-left: 1px solid var(--ws-hairline);
+}
+
+.ws-assurance__col {
+	padding: 40px;
+	text-align: center;
+	border-right: 1px solid var(--ws-hairline);
+	border-bottom: 1px solid var(--ws-hairline);
+}
+
+.ws-assurance__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 18px;
+}
+
+.ws-assurance__icon svg {
+	display: block;
+	fill: none;
+}
+
+/* The middle column's ornament is a filled star, not a stroked glyph. */
+.ws-assurance__icon--star svg {
+	width: 14px;
+	height: 14px;
+	fill: var(--ws-gold);
+}
+
+.ws-assurance__title {
+	margin: 20px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 2.7px;
+	text-transform: uppercase;
+	color: var(--ws-gold);
+}
+
+.ws-assurance__rule {
+	display: block;
+	width: 32px;
+	height: 1px;
+	margin: 12px auto 0;
+	background: var(--ws-gold);
+}
+
+.ws-assurance__text {
+	max-width: 346px;
+	margin: 20px auto 0;
+	font-family: var(--ws-lato);
+	font-size: 14.4px;
+	font-weight: 300;
+	line-height: 23.4px;
+	color: rgba(239, 231, 216, 0.55);
+}
+
+/* ═══ Quote (Figma 2:3204) ═════════════════════════════════════════════════ */
+
+.ws-quote {
+	background: var(--ws-dark);
+	padding: 96px 24px 95px;
+}
+
+.ws-quote__inner {
+	max-width: 672px;
+	margin: 0 auto;
+	text-align: center;
+}
+
+.ws-quote__ornament {
+	margin: 0;
+	font-family: var(--ws-serif);
+	font-size: 30px;
+	line-height: 36px;
+	color: var(--ws-gold);
+	opacity: 0.5;
+}
+
+.ws-quote blockquote.ws-quote__text,
+.ws-quote__text {
+	margin: 24px 0 0;
+	padding: 0;
+	border: 0;
+	font-family: var(--ws-serif);
+	font-size: 32px;
+	font-style: italic;
+	font-weight: 400;
+	line-height: 52px;
+	color: rgba(239, 231, 216, 0.8);
+}
+
+.ws-quote__attribution {
+	margin: 24px 0 0;
+	font-family: var(--ws-lato);
+	font-size: 10px;
+	line-height: 15px;
+	letter-spacing: 2.8px;
+	text-transform: uppercase;
+	color: rgba(181, 150, 86, 0.55);
+}
+
+.ws-quote__rule {
+	display: block;
+	width: 64px;
+	height: 1px;
+	margin: 40px auto 0;
+	background: var(--ws-gold);
+}
+
+.ws-quote__links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 32px;
+	margin: 40px 0 0;
+}
+
+.ws-quote__links a,
+.ws-quote__links span {
+	padding-bottom: 3px;
+	border-bottom: 1px solid transparent;
+	font-family: var(--ws-lato);
+	font-size: 9px;
+	line-height: 13.5px;
+	letter-spacing: 1.98px;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: rgba(239, 231, 216, 0.4);
+	transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.ws-quote .ws-quote__links a:hover {
+	color: var(--ws-ivory);
+	border-bottom-color: rgba(181, 150, 86, 0.5);
+}
+
+/* ═══ Responsive ═══════════════════════════════════════════════════════════ */
+
+@media (max-width: 1279px) {
+	.ws-featured__inner {
+		grid-template-columns: 420px minmax(0, 1fr);
+	}
+
+	.ws-featured__body {
+		padding: 56px;
+	}
+
+	.ws-featured h2.ws-featured__title,
+	.ws-featured__title {
+		font-size: 40px;
+		line-height: 50px;
+	}
+}
+
+@media (max-width: 1024px) {
+	.ws-hero {
+		min-height: 640px;
+		padding-top: 180px;
+	}
+
+	.ws-hero h1.ws-hero__title,
+	.ws-hero__title {
+		font-size: 64px;
+		line-height: 70px;
+	}
+
+	.ws-featured__inner {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ws-featured__media {
+		height: 380px;
+		padding-top: 56px;
+	}
+
+	.ws-featured__body {
+		border-left: 0;
+		border-top: 1px solid var(--ws-hairline);
+	}
+
+	.ws-assurance__inner {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ws-quote blockquote.ws-quote__text,
+	.ws-quote__text {
+		font-size: 26px;
+		line-height: 42px;
+	}
+}
+
+@media (max-width: 767px) {
+	.ws-hero {
+		min-height: 520px;
+		padding: 140px 20px 0;
+	}
+
+	.ws-hero h1.ws-hero__title,
+	.ws-hero__title {
+		font-size: 42px;
+		line-height: 48px;
+	}
+
+	.ws-hero__lede {
+		font-size: 15px;
+		line-height: 25px;
+	}
+
+	.ws-featured__body {
+		padding: 40px 24px;
+	}
+
+	.ws-featured h2.ws-featured__title,
+	.ws-featured__title {
+		font-size: 32px;
+		line-height: 40px;
+	}
+
+	.ws-featured__meta {
+		flex-wrap: wrap;
+		gap: 16px;
+	}
+
+	.ws-assurance,
+	.ws-quote {
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	.ws-quote blockquote.ws-quote__text,
+	.ws-quote__text {
+		font-size: 21px;
+		line-height: 34px;
+	}
+
+	.ws-quote__links {
+		gap: 20px;
+	}
+}
